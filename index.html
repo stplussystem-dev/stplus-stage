@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โปรแกรมคำนวณจัดเวทีอลูมิเนียม</title>
+<meta name="claude:search" content="เครื่องคำนวณจำนวนชิ้นส่วนเวทีอลูมิเนียมสำหรับเช่า กรอกจำนวนชุดด้านกว้างและด้านยาวเป็นตัวเลข ระบบคำนวณขนาดเวทีเป็นเมตร จำนวนพื้นและจำนวนขาโครงค้ำยันแบบทรัสที่ต้องใช้ ปรับความสูงขาเวทีได้ 20-120 ซม. พร้อมหุ่นจำลองคนสูง 170 ซม. เทียบสัดส่วน ภาพจำลองเวที 3 มิติสมจริงหมุนได้ 360 องศา ธีมสีขาว ฟอนต์ Prompt มีไอคอนรูปชิ้นส่วนพื้นและขาประกอบผลลัพธ์ ช่องบันทึกจำนวนสต็อกสูงสุดที่มีพร้อมปุ่มบันทึก/แก้ไข และปุ่มดาวน์โหลดภาพ PNG หรือ JPG พร้อมขนาด">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f9;
+    --panel:#ffffff;
+    --panel-2:#f1f4f8;
+    --border:rgba(15,23,42,0.08);
+    --text:#1a2233;
+    --muted:#64748b;
+    --accent:#2563eb;
+    --accent-strong:#1d4ed8;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Prompt',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px;}
+  header{text-align:center;margin-bottom:16px;}
+  .header-top{display:flex;align-items:center;justify-content:center;gap:12px;}
+  .header-top img.logo{width:42px;height:42px;flex:none;}
+  header h1{font-size:24px;font-weight:600;margin:0;}
+  header p{color:var(--muted);font-size:14px;margin:6px 0 0;}
+  .top-warning{max-width:1240px;margin:0 auto 18px;font-size:13px;color:#b45309;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:11px 14px;display:none;}
+  .layout{display:grid;grid-template-columns:280px 1fr;gap:20px;}
+  @media (max-width:860px){ .layout{grid-template-columns:1fr;} }
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(15,23,42,0.05);}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .input-row{display:flex;align-items:stretch;gap:8px;}
+  .input-row input[type=number]{flex:1;min-width:0;}
+  .unit-suffix{flex:none;display:flex;align-items:center;padding:0 10px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted);font-weight:600;}
+  input[type=number]{width:100%;background:#ffffff;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;font-size:15px;}
+  input:focus{outline:2px solid var(--accent-strong);outline-offset:1px;}
+  input[readonly]{background:var(--panel-2);color:var(--muted);}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.6;}
+  .preview-panel{position:relative;display:flex;flex-direction:column;}
+  .viewport{position:relative;height:560px;border-radius:12px;background:radial-gradient(circle at 50% 25%,#eef2f8,#dde4ee 80%);overflow:hidden;touch-action:none;}
+  @media (max-width:860px){ .viewport{height:400px;} }
+  .viewport canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+  .viewport canvas:active{cursor:grabbing;}
+  .preview-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .hint-row{font-size:12px;color:var(--muted);}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  button.ghost{background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;}
+  button.ghost:hover{border-color:var(--accent);}
+  button.accent{background:var(--accent);border:1px solid var(--accent-strong);color:#fff;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;}
+  button.accent:hover{background:var(--accent-strong);}
+  select.fmt-select{background:#ffffff;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 8px;font-size:12px;font-family:inherit;cursor:pointer;}
+  .stock-actions{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .doc-panel{margin-top:20px;}
+  .doc-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:640px){ .doc-fields{grid-template-columns:1fr;} }
+  input[type=text], textarea{width:100%;background:#ffffff;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;font-family:inherit;resize:vertical;}
+  textarea:focus, input[type=text]:focus{outline:2px solid var(--accent-strong);outline-offset:1px;}
+  .results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px;}
+  @media (min-width:600px){ .results{grid-template-columns:repeat(3,1fr);} }
+  @media (min-width:980px){ .results{grid-template-columns:repeat(5,1fr);} }
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(15,23,42,0.05);}
+  .card-icon{width:48px;height:48px;border-radius:8px;background:var(--panel-2);flex:none;object-fit:contain;}
+  .card-text{min-width:0;}
+  .card .label{font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+  .card .value{font-size:21px;font-weight:700;line-height:1.1;}
+  .card .unit{font-size:11px;color:var(--muted);margin-top:2px;}
+  .card.card-floor{background:rgba(37,99,235,0.1);border-left:4px solid #2563eb;}
+  .card.card-floor .card-icon{background:rgba(37,99,235,0.28);}
+  .card.card-leg{background:rgba(220,61,31,0.1);border-left:4px solid #dc3d1f;}
+  .card.card-leg .card-icon{background:rgba(220,61,31,0.28);}
+  .disclaimer{margin-top:10px;font-size:11px;color:var(--muted);text-align:center;}
+  .divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+  .sub-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-top">
+      <img class="logo" src="logo.png" alt="โลโก้">
+      <h1>โปรแกรมคำนวณจัดเวทีอลูมิเนียม</h1>
+    </div>
+    <p>กรอกจำนวนชุดเพื่อคำนวณขนาดเวทีและจำนวนพื้น/ขาที่ต้องใช้</p>
+  </header>
+
+  <div class="top-warning" id="stockWarning"></div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="field">
+        <label for="inputCols">จำนวนชุดด้านกว้าง</label>
+        <div class="input-row"><input type="number" id="inputCols" min="1" max="20" step="1" value="4"><span class="unit-suffix">ม.</span></div>
+      </div>
+      <div class="field">
+        <label for="inputRows">จำนวนชุดด้านยาว</label>
+        <div class="input-row"><input type="number" id="inputRows" min="1" max="20" step="1" value="3"><span class="unit-suffix">ม.</span></div>
+      </div>
+      <div class="field">
+        <label for="legHeightCm">ความสูงเวที (ขา)</label>
+        <div class="input-row"><input type="number" id="legHeightCm" min="20" max="120" step="1" value="67"><span class="unit-suffix">ซม.</span></div>
+      </div>
+      <div class="hint">แต่ละชุดมีขนาด 1.22 x 1.22 เมตร เช่น กรอก 3 x 4 จะได้เวทีขนาด 3.66 x 4.88 เมตร ใช้พื้น 12 ชิ้น ขา 31 ชิ้น • ปรับความสูงขาเวทีได้ 20-120 ซม. ภาพตัวอย่างจะเทียบสัดส่วนกับหุ่นจำลองคนสูง 170 ซม. ที่ยืนข้างเวที</div>
+
+      <hr class="divider">
+      <div class="sub-label">บันทึกจำนวนที่มีในสต็อก</div>
+      <div class="field">
+        <label for="maxCols">กว้างสูงสุดที่เรามีของ (ชุด)</label>
+        <div class="input-row"><input type="number" id="maxCols" min="0" max="50" step="1" placeholder="ไม่จำกัด"><span class="unit-suffix">ม.</span></div>
+      </div>
+      <div class="field">
+        <label for="maxRows">ยาวสูงสุดที่เรามีของ (ชุด)</label>
+        <div class="input-row"><input type="number" id="maxRows" min="0" max="50" step="1" placeholder="ไม่จำกัด"><span class="unit-suffix">ม.</span></div>
+      </div>
+      <div class="stock-actions"><button class="accent" id="stockSaveBtn">บันทึกขนาด</button></div>
+      <div class="hint">ระบบจะเตือนหากขนาดที่ต้องการเกินกว่าของที่มี เว้นว่างไว้หากไม่ต้องการจำกัด กดบันทึกเพื่อจำค่าไว้ในเบราว์เซอร์นี้ แล้วกดแก้ไขเพื่อเปลี่ยนค่าใหม่</div>
+    </div>
+
+    <div class="panel preview-panel">
+      <div class="viewport" id="viewport"></div>
+      <div class="preview-controls">
+        <div class="hint-row">ลากเพื่อหมุนดู 360&deg; • สกรอลล์เพื่อซูม</div>
+        <div class="btn-row">
+          <button class="ghost" id="toggleSpin">หยุดหมุนอัตโนมัติ</button>
+          <button class="ghost" id="resetView">รีเซ็ตมุมมอง</button>
+          <select class="fmt-select" id="exportFormat">
+            <option value="png">PNG</option>
+            <option value="jpg">JPG</option>
+          </select>
+          <button class="accent" id="saveImageBtn">บันทึกรูปภาพพร้อมขนาด</button>
+          <button class="ghost" id="shareLinkBtn">แชร์ลิงก์</button>
+          <span class="hint-row" id="shareStatus"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel doc-panel">
+    <div class="sub-label">เอกสารจัดสินค้า (A4)</div>
+    <div class="doc-fields">
+      <div class="field">
+        <label for="jobName">ชื่องาน</label>
+        <input type="text" id="jobName" placeholder="เช่น งานแต่งงานคุณเอ">
+      </div>
+      <div class="field">
+        <label for="jobLocation">สถานที่</label>
+        <input type="text" id="jobLocation" placeholder="เช่น โรงแรม/ฮอลล์">
+      </div>
+    </div>
+    <div class="field">
+      <label for="jobNotes">อื่นๆ / หมายเหตุ</label>
+      <textarea id="jobNotes" rows="2" placeholder="รายละเอียดเพิ่มเติม เช่น เวลาติดตั้ง รถขนส่ง ฯลฯ"></textarea>
+    </div>
+    <div class="stock-actions"><button class="accent" id="printDocBtn">พิมพ์เอกสาร (A4)</button> <span class="hint-row" id="printDocStatus"></span></div>
+    <div class="hint">สร้างเอกสารขนาด A4 พร้อมรูปเวที 3 มิติ ขนาด และรายการพื้น/ขาที่ต้องเตรียม ไว้ดาวน์โหลดและพิมพ์</div>
+  </div>
+
+  <div class="results">
+    <div class="card card-floor"><img class="card-icon" id="floorIcon" alt="พื้นเวที"><div class="card-text"><div class="label">จำนวนพื้น</div><div class="value" id="resFloor">-</div><div class="unit">ชิ้น</div></div></div>
+    <div class="card card-leg"><img class="card-icon" id="legIcon" alt="ขาเวที"><div class="card-text"><div class="label">จำนวนขา</div><div class="value" id="resLeg">-</div><div class="unit">ชิ้น</div></div></div>
+    <div class="card"><div class="card-text"><div class="label">ขนาดเวทีจริง</div><div class="value" id="resSize">-</div><div class="unit">เมตร (ก x ย)</div></div></div>
+    <div class="card"><div class="card-text"><div class="label">ความสูงเวที</div><div class="value" id="resHeight">-</div><div class="unit">ซม. (เทียบคนสูง 170 ซม.)</div></div></div>
+    <div class="card"><div class="card-text"><div class="label">พื้นที่รวม</div><div class="value" id="resArea">-</div><div class="unit">ตร.ม.</div></div></div>
+  </div>
+  <div class="disclaimer">ภาพจำลอง 3 มิติใช้ประกอบการพิจารณาขนาดและจำนวนชิ้นส่วนโดยประมาณ อาจคลาดเคลื่อนจากหน้างานจริงเล็กน้อย</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var MODULE_M = 1.22;
+  var PERSON_H_M = 1.7;
+  var inputCols = document.getElementById('inputCols');
+  var inputRows = document.getElementById('inputRows');
+  var legHeightCm = document.getElementById('legHeightCm');
+  var maxCols = document.getElementById('maxCols');
+  var maxRows = document.getElementById('maxRows');
+  var stockWarning = document.getElementById('stockWarning');
+  var stockSaveBtn = document.getElementById('stockSaveBtn');
+  var viewport = document.getElementById('viewport');
+
+  function clampInt(v, lo, hi){ v = Math.round(v); return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------- Stock save / edit lock ----------
+  var stockLocked = false;
+  function setStockLocked(locked){
+    stockLocked = locked;
+    maxCols.readOnly = locked;
+    maxRows.readOnly = locked;
+    stockSaveBtn.textContent = locked ? 'แก้ไข' : 'บันทึกขนาด';
+    stockSaveBtn.className = locked ? 'ghost' : 'accent';
+  }
+  function saveStock(){
+    try {
+      localStorage.setItem('stageCalc_maxCols', maxCols.value);
+      localStorage.setItem('stageCalc_maxRows', maxRows.value);
+    } catch (e) {}
+  }
+  (function initStock(){
+    var savedMaxCols = null, savedMaxRows = null;
+    try {
+      savedMaxCols = localStorage.getItem('stageCalc_maxCols');
+      savedMaxRows = localStorage.getItem('stageCalc_maxRows');
+      if (savedMaxCols !== null) maxCols.value = savedMaxCols;
+      if (savedMaxRows !== null) maxRows.value = savedMaxRows;
+    } catch (e) {}
+    setStockLocked(!!(savedMaxCols || savedMaxRows));
+  })();
+  stockSaveBtn.addEventListener('click', function(){
+    if (!stockLocked){
+      saveStock();
+      setStockLocked(true);
+    } else {
+      setStockLocked(false);
+      maxCols.focus();
+    }
+    calculate();
+  });
+
+  [inputCols, inputRows, legHeightCm].forEach(function(el){ el.addEventListener('input', calculate); });
+  [maxCols, maxRows].forEach(function(el){ el.addEventListener('input', calculate); });
+
+  // ---------- Shared geometry / material constants ----------
+  var S = 1;
+  var GAP = 0.006;
+  var PANEL_SIZE = S - GAP;
+  var FRAME_H = 0.08, TOP_H = FRAME_H * 0.55;
+  var LEG_H = 0.55;
+  var PERSON_H_UNITS = PERSON_H_M / MODULE_M;
+
+  // Truss-leg proportions matching the reference aluminum leg frame: a closed square-tube
+  // frame (2 posts + bottom rail + Z-shaped bracing) capped by a flat top plate that the
+  // floor deck rests on, standing on a round screw-jack levelling foot with a base plate.
+  var POST_W = 0.052;
+  var RAIL_T = 0.044;
+  var PLATE_T = 0.045;
+  var PLATE_OVERHANG = 0.035;
+  var JACK_FRACTION = 0.18;
+  var JACK_R = 0.026;
+  var REDUCER_R = 0.034;
+  var BASE_PLATE_W = 0.16, BASE_PLATE_T = 0.016;
+  var HANDLE_R = 0.009, HANDLE_LEN = 0.11;
+
+  var alumMat = new THREE.MeshStandardMaterial({ color: 0xcfd4da, roughness: 0.32, metalness: 0.78 });
+  var footMat = new THREE.MeshStandardMaterial({ color: 0xa9afb8, roughness: 0.4, metalness: 0.7 });
+  var topMat = new THREE.MeshStandardMaterial({ color: 0x15191f, roughness: 0.88, metalness: 0.04 });
+
+  var panelGeo = new THREE.BoxGeometry(PANEL_SIZE, FRAME_H, PANEL_SIZE);
+  var topGeo = new THREE.BoxGeometry(PANEL_SIZE - 0.07, TOP_H, PANEL_SIZE - 0.07);
+  var floorFullGeo = new THREE.BoxGeometry(S, FRAME_H, S);
+
+  var jackH, frameH, braceLen, braceAngle, floorY, legTopY;
+  var postGeo, bottomRailGeo, topPlateGeo, braceGeo, jackGeo;
+  var reducerGeo = new THREE.SphereGeometry(REDUCER_R, 12, 10);
+  var basePlateGeo = new THREE.BoxGeometry(BASE_PLATE_W, BASE_PLATE_T, BASE_PLATE_W);
+  var handleGeo = new THREE.CylinderGeometry(HANDLE_R, HANDLE_R, HANDLE_LEN, 8);
+
+  // local (panel-space) placements for one truss leg panel spanning local X [-S/2, S/2]
+  var LOCAL = {};
+
+  // recompute everything that depends on LEG_H (called at start-up, and when the user changes stage height)
+  function applyLegHeight(cm){
+    var legHm = cm / 100;
+    LEG_H = legHm / MODULE_M;
+
+    jackH = LEG_H * JACK_FRACTION;
+    frameH = LEG_H - jackH;
+
+    var halfSpan = (S - POST_W) / 2;
+    braceLen = Math.sqrt(halfSpan * halfSpan + frameH * frameH);
+    braceAngle = Math.atan2(frameH, halfSpan);
+
+    [postGeo, bottomRailGeo, topPlateGeo, braceGeo, jackGeo].forEach(function(g){ if (g) g.dispose(); });
+    postGeo = new THREE.BoxGeometry(POST_W, frameH, POST_W);
+    bottomRailGeo = new THREE.BoxGeometry(S - POST_W * 0.3, RAIL_T, RAIL_T);
+    topPlateGeo = new THREE.BoxGeometry(S + PLATE_OVERHANG, PLATE_T, POST_W + PLATE_OVERHANG);
+    braceGeo = new THREE.BoxGeometry(braceLen, RAIL_T * 0.72, RAIL_T * 0.72);
+    jackGeo = new THREE.CylinderGeometry(JACK_R, JACK_R * 1.15, jackH, 10);
+
+    var baseY = BASE_PLATE_T;
+    var jackCenterY = baseY + jackH / 2;
+    var reducerY = baseY + jackH;
+    var frameBottomY = reducerY;
+    var frameCenterY = frameBottomY + frameH / 2;
+    var frameTopY = frameBottomY + frameH;
+    var plateY = frameTopY + PLATE_T / 2;
+
+    legTopY = plateY + PLATE_T / 2;
+    floorY = legTopY + FRAME_H / 2;
+
+    LOCAL.postL = { x: -S / 2, y: frameCenterY, z: 0, rz: 0 };
+    LOCAL.postR = { x: S / 2, y: frameCenterY, z: 0, rz: 0 };
+    LOCAL.bottomRail = { x: 0, y: frameBottomY + RAIL_T / 2, z: 0, rz: 0 };
+    LOCAL.topPlate = { x: 0, y: plateY, z: 0, rz: 0 };
+    LOCAL.braceA = { x: -halfSpan / 2, y: frameCenterY, z: 0, rz: braceAngle };
+    LOCAL.braceB = { x: halfSpan / 2, y: frameCenterY, z: 0, rz: -braceAngle };
+    LOCAL.jackL = { x: -S / 2, y: jackCenterY, z: 0, rz: 0 };
+    LOCAL.jackR = { x: S / 2, y: jackCenterY, z: 0, rz: 0 };
+    LOCAL.reducerL = { x: -S / 2, y: reducerY, z: 0, rz: 0 };
+    LOCAL.reducerR = { x: S / 2, y: reducerY, z: 0, rz: 0 };
+    LOCAL.baseL = { x: -S / 2, y: baseY / 2, z: 0, rz: 0 };
+    LOCAL.baseR = { x: S / 2, y: baseY / 2, z: 0, rz: 0 };
+    LOCAL.handleL = { x: -S / 2 + HANDLE_LEN * 0.4, y: jackCenterY + jackH * 0.2, z: 0, rz: Math.PI / 2 };
+    LOCAL.handleR = { x: S / 2 - HANDLE_LEN * 0.4, y: jackCenterY + jackH * 0.2, z: 0, rz: Math.PI / 2 };
+  }
+  applyLegHeight(67);
+
+  var dummyLocal = new THREE.Object3D();
+  var dummyPanel = new THREE.Object3D();
+  function localMatrix(def){
+    dummyLocal.position.set(def.x, def.y, def.z);
+    dummyLocal.rotation.set(0, 0, def.rz);
+    dummyLocal.updateMatrix();
+    return dummyLocal.matrix;
+  }
+  function panelMatrix(x, z, rotY){
+    dummyPanel.position.set(x, 0, z);
+    dummyPanel.rotation.set(0, rotY, 0);
+    dummyPanel.updateMatrix();
+    return dummyPanel.matrix;
+  }
+  function combined(x, z, rotY, def){
+    var m = new THREE.Matrix4();
+    m.multiplyMatrices(panelMatrix(x, z, rotY), localMatrix(def));
+    return m;
+  }
+
+  function buildLegPanelGroup(){
+    var g = new THREE.Group();
+    function add(geo, mat, def){
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(def.x, def.y, def.z);
+      mesh.rotation.set(0, 0, def.rz);
+      mesh.castShadow = true;
+      g.add(mesh);
+    }
+    add(postGeo, alumMat, LOCAL.postL);
+    add(postGeo, alumMat, LOCAL.postR);
+    add(bottomRailGeo, alumMat, LOCAL.bottomRail);
+    add(topPlateGeo, alumMat, LOCAL.topPlate);
+    add(braceGeo, alumMat, LOCAL.braceA);
+    add(braceGeo, alumMat, LOCAL.braceB);
+    add(jackGeo, alumMat, LOCAL.jackL);
+    add(jackGeo, alumMat, LOCAL.jackR);
+    add(reducerGeo, alumMat, LOCAL.reducerL);
+    add(reducerGeo, alumMat, LOCAL.reducerR);
+    add(handleGeo, footMat, LOCAL.handleL);
+    add(handleGeo, footMat, LOCAL.handleR);
+    add(basePlateGeo, footMat, LOCAL.baseL);
+    add(basePlateGeo, footMat, LOCAL.baseR);
+    return g;
+  }
+
+  function buildFloorTileGroup(){
+    var g = new THREE.Group();
+    var frame = new THREE.Mesh(panelGeo, alumMat);
+    var top = new THREE.Mesh(topGeo, topMat);
+    top.position.set(0, FRAME_H / 2 + TOP_H / 2 - 0.01, 0);
+    frame.castShadow = true; top.castShadow = true;
+    g.add(frame, top);
+    return g;
+  }
+
+  // ---------- Reference human figure (fixed 170 cm, for scale comparison) ----------
+  function makeLabelSprite(text, scaleW, scaleH, bg){
+    var canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 72;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg || 'rgba(26,34,51,0.86)';
+    var r = 14;
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.arcTo(256, 0, 256, 72, r);
+    ctx.arcTo(256, 72, 0, 72, r);
+    ctx.arcTo(0, 72, 0, 0, r);
+    ctx.arcTo(0, 0, 256, 0, r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 30px Prompt, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 38);
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    var spr = new THREE.Sprite(mat);
+    spr.scale.set(scaleW || 0.62, scaleH || 0.175, 1);
+    spr.renderOrder = 10;
+    return spr;
+  }
+
+  // a simple architectural dimension line: a run between p1/p2 with a short
+  // perpendicular tick at each end, used to annotate width/length/height in the 3D view
+  function makeDimensionLine(p1, p2, tickAxis, tickLen, color){
+    var positions = [];
+    function pushLine(a, b){ positions.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+    pushLine(p1, p2);
+    var half = tickAxis.clone().multiplyScalar(tickLen / 2);
+    pushLine(p1.clone().sub(half), p1.clone().add(half));
+    pushLine(p2.clone().sub(half), p2.clone().add(half));
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    var mat = new THREE.LineBasicMaterial({ color: color || 0x475569 });
+    var line = new THREE.LineSegments(geo, mat);
+    line.renderOrder = 9;
+    return line;
+  }
+
+  function buildPersonGroup(){
+    var g = new THREE.Group();
+    var h = PERSON_H_UNITS;
+
+    var skinMat = new THREE.MeshStandardMaterial({ color: 0xdbad88, roughness: 0.55, metalness: 0.02 });
+    var hairMat = new THREE.MeshStandardMaterial({ color: 0x2e2117, roughness: 0.65, metalness: 0.02 });
+    var shirtMat = new THREE.MeshStandardMaterial({ color: 0x3457c7, roughness: 0.68, metalness: 0.03 });
+    var pantsMat = new THREE.MeshStandardMaterial({ color: 0x2b3142, roughness: 0.68, metalness: 0.03 });
+    var shoeMat = new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: 0.5, metalness: 0.1 });
+
+    var headR = h * 0.056;
+    var neckH = h * 0.024;
+    var neckR = h * 0.027;
+    var shoulderY = h - headR * 1.9 - neckH;
+    var hipY = h * 0.52;
+    var kneeY = h * 0.285;
+    var ankleY = h * 0.045;
+    var shoulderHalfW = h * 0.122;
+    var hipHalfW = h * 0.09;
+    var elbowY = shoulderY - (shoulderY - hipY) * 0.52;
+    var wristY = hipY + (shoulderY - hipY) * 0.02;
+
+    function cyl(rTop, rBot, height, segs){ return new THREE.CylinderGeometry(rTop, rBot, height, segs || 14); }
+    function addMesh(geo, mat, x, y, z){
+      var m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      g.add(m);
+      return m;
+    }
+
+    // legs: thigh + knee joint + shin, each side
+    var thighTopR = h * 0.062, thighBotR = h * 0.046;
+    var shinTopR = h * 0.042, shinBotR = h * 0.03;
+    [-1, 1].forEach(function(side){
+      var lx = side * hipHalfW * 0.68;
+      var thighH = hipY - kneeY;
+      var shinH = kneeY - ankleY;
+      addMesh(cyl(thighTopR, thighBotR, thighH), pantsMat, lx, kneeY + thighH / 2, 0);
+      addMesh(new THREE.SphereGeometry(thighBotR * 0.92, 12, 10), pantsMat, lx, kneeY, 0);
+      addMesh(cyl(shinTopR, shinBotR, shinH), pantsMat, lx, ankleY + shinH / 2, 0);
+      addMesh(new THREE.BoxGeometry(h * 0.075, ankleY * 0.95, h * 0.185), shoeMat, lx, ankleY * 0.46, h * 0.035);
+    });
+
+    // pelvis block bridging legs and torso
+    addMesh(cyl(hipHalfW * 1.05, hipHalfW * 0.95, h * 0.08, 14), pantsMat, 0, hipY + h * 0.015, 0);
+
+    // torso (tapered hips -> shoulders)
+    var torsoH = shoulderY - hipY;
+    addMesh(cyl(shoulderHalfW * 0.92, hipHalfW * 1.02, torsoH, 14), shirtMat, 0, (shoulderY + hipY) / 2, 0);
+
+    // neck + head + hair
+    addMesh(cyl(neckR, neckR * 1.1, neckH, 10), skinMat, 0, shoulderY + neckH / 2, 0);
+    var headY = shoulderY + neckH + headR;
+    addMesh(new THREE.SphereGeometry(headR, 20, 16), skinMat, 0, headY, 0);
+    addMesh(new THREE.SphereGeometry(headR * 1.05, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, 0, headY + headR * 0.02, 0);
+
+    // arms: shoulder joint + upper arm + elbow joint + forearm + hand, each side
+    var upperTopR = h * 0.04, upperBotR = h * 0.032;
+    var foreTopR = h * 0.03, foreBotR = h * 0.024;
+    [-1, 1].forEach(function(side){
+      var ax = side * (shoulderHalfW + upperTopR * 0.35);
+      var upperH = shoulderY - elbowY;
+      var foreH = elbowY - wristY;
+      addMesh(new THREE.SphereGeometry(upperTopR * 1.08, 12, 10), shirtMat, ax, shoulderY, 0);
+      addMesh(cyl(upperTopR, upperBotR, upperH, 12), shirtMat, ax, elbowY + upperH / 2, 0);
+      addMesh(new THREE.SphereGeometry(upperBotR * 0.95, 10, 8), shirtMat, ax, elbowY, 0);
+      addMesh(cyl(foreTopR, foreBotR, foreH, 12), shirtMat, ax, wristY + foreH / 2, 0);
+      addMesh(new THREE.SphereGeometry(foreBotR * 1.2, 12, 10), skinMat, ax, wristY, 0);
+    });
+
+    var label = makeLabelSprite('170 ซม.');
+    label.position.set(0, h + 0.2, 0);
+    g.add(label);
+
+    return g;
+  }
+
+  // ---------- Main 3D scene ----------
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  viewport.appendChild(renderer.domElement);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 1.6;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minPolarAngle = Math.PI * 0.12;
+  controls.enablePan = false;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xbfc6d4, 0.75));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.95);
+  sun.position.set(5, 8, 5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.0015;
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  fill.position.set(-6, 4, -4);
+  scene.add(fill);
+
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.18 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  var personGroup = buildPersonGroup();
+  scene.add(personGroup);
+
+  var stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+  var dimGroup = new THREE.Group();
+  scene.add(dimGroup);
+  var m4 = new THREE.Matrix4();
+  var lastCols = 4, lastRows = 3;
+  var PERSON_MARGIN = 0.75;
+  var DIM_OFFSET = 0.32;
+
+  function positionPerson(cols){
+    var halfW = cols * S / 2;
+    personGroup.position.set(-(halfW + PERSON_MARGIN), 0, 0);
+  }
+
+  // width / length / height dimension lines + labels, drawn on the side opposite the
+  // reference person so they never overlap it
+  function buildDimensions(cols, rows, legCm){
+    dimGroup.clear();
+    var halfW = cols * S / 2, halfD = rows * S / 2;
+    var topSurfaceY = legTopY + FRAME_H;
+    var widthM = cols * MODULE_M, lengthM = rows * MODULE_M, heightM = legCm / 100;
+
+    var zFront = -halfD - DIM_OFFSET;
+    dimGroup.add(makeDimensionLine(
+      new THREE.Vector3(-halfW, 0.015, zFront), new THREE.Vector3(halfW, 0.015, zFront),
+      new THREE.Vector3(0, 0, 1), 0.12
+    ));
+    var wLabel = makeLabelSprite(widthM.toFixed(2) + ' ม.', 0.4, 0.115, 'rgba(37,99,235,0.88)');
+    wLabel.position.set(0, 0.015, zFront - 0.22);
+    dimGroup.add(wLabel);
+
+    var xSide = halfW + DIM_OFFSET;
+    dimGroup.add(makeDimensionLine(
+      new THREE.Vector3(xSide, 0.015, -halfD), new THREE.Vector3(xSide, 0.015, halfD),
+      new THREE.Vector3(1, 0, 0), 0.12
+    ));
+    var lLabel = makeLabelSprite(lengthM.toFixed(2) + ' ม.', 0.4, 0.115, 'rgba(37,99,235,0.88)');
+    lLabel.position.set(xSide + 0.26, 0.015, 0);
+    dimGroup.add(lLabel);
+
+    var cx = halfW + DIM_OFFSET * 0.55, cz = halfD + DIM_OFFSET * 0.55;
+    dimGroup.add(makeDimensionLine(
+      new THREE.Vector3(cx, 0, cz), new THREE.Vector3(cx, topSurfaceY, cz),
+      new THREE.Vector3(0, 0, 1), 0.1
+    ));
+    var hLabel = makeLabelSprite(heightM.toFixed(2) + ' ม.', 0.4, 0.115, 'rgba(220,61,31,0.88)');
+    hLabel.position.set(cx, topSurfaceY / 2, cz);
+    dimGroup.add(hLabel);
+  }
+
+  function buildStage(cols, rows, legCm){
+    stageGroup.clear();
+    lastCols = cols; lastRows = rows;
+
+    var panelCount = cols * rows;
+    var floorMesh = new THREE.InstancedMesh(floorFullGeo, topMat, panelCount);
+    floorMesh.castShadow = true; floorMesh.receiveShadow = true;
+
+    var idx = 0;
+    for (var r = 0; r < rows; r++){
+      for (var c = 0; c < cols; c++){
+        var x = (c - (cols - 1) / 2) * S;
+        var z = (r - (rows - 1) / 2) * S;
+        m4.makeTranslation(x, floorY, z);
+        floorMesh.setMatrixAt(idx, m4);
+        idx++;
+      }
+    }
+    floorMesh.instanceMatrix.needsUpdate = true;
+    stageGroup.add(floorMesh);
+
+    // truss leg panels: X-oriented along row-boundary lines, Z-oriented along column-boundary lines
+    var panels = [];
+    for (var rb = 0; rb <= rows; rb++){
+      var zb = (rb - rows / 2) * S;
+      for (var c2 = 0; c2 < cols; c2++){
+        panels.push({ x: (c2 + 0.5 - cols / 2) * S, z: zb, rotY: 0 });
+      }
+    }
+    for (var cb = 0; cb <= cols; cb++){
+      var xb = (cb - cols / 2) * S;
+      for (var r2 = 0; r2 < rows; r2++){
+        panels.push({ x: xb, z: (r2 + 0.5 - rows / 2) * S, rotY: Math.PI / 2 });
+      }
+    }
+
+    var pCount = panels.length;
+    var postMesh = new THREE.InstancedMesh(postGeo, alumMat, pCount * 2);
+    var bottomRailMesh = new THREE.InstancedMesh(bottomRailGeo, alumMat, pCount);
+    var topPlateMesh = new THREE.InstancedMesh(topPlateGeo, alumMat, pCount);
+    var braceMesh = new THREE.InstancedMesh(braceGeo, alumMat, pCount * 2);
+    var jackMesh = new THREE.InstancedMesh(jackGeo, alumMat, pCount * 2);
+    var reducerMesh = new THREE.InstancedMesh(reducerGeo, alumMat, pCount * 2);
+    var handleMesh = new THREE.InstancedMesh(handleGeo, footMat, pCount * 2);
+    var baseMesh = new THREE.InstancedMesh(basePlateGeo, footMat, pCount * 2);
+    postMesh.castShadow = true; bottomRailMesh.castShadow = true; topPlateMesh.castShadow = true;
+    braceMesh.castShadow = true; jackMesh.castShadow = true; reducerMesh.castShadow = true;
+    baseMesh.castShadow = true; baseMesh.receiveShadow = true;
+
+    var li = 0;
+    for (var p = 0; p < pCount; p++){
+      var pn = panels[p];
+      postMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.postL));
+      postMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.postR));
+      bottomRailMesh.setMatrixAt(p, combined(pn.x, pn.z, pn.rotY, LOCAL.bottomRail));
+      topPlateMesh.setMatrixAt(p, combined(pn.x, pn.z, pn.rotY, LOCAL.topPlate));
+      braceMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.braceA));
+      braceMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.braceB));
+      jackMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.jackL));
+      jackMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.jackR));
+      reducerMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.reducerL));
+      reducerMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.reducerR));
+      handleMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.handleL));
+      handleMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.handleR));
+      baseMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.baseL));
+      baseMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.baseR));
+      li += 2;
+    }
+    [postMesh, bottomRailMesh, topPlateMesh, braceMesh, jackMesh, reducerMesh, handleMesh, baseMesh].forEach(function(m){
+      m.instanceMatrix.needsUpdate = true;
+    });
+    stageGroup.add(postMesh, bottomRailMesh, topPlateMesh, braceMesh, jackMesh, reducerMesh, handleMesh, baseMesh);
+
+    positionPerson(cols);
+    buildDimensions(cols, rows, legCm);
+
+    var totalW = cols * S, totalD = rows * S;
+    var frustum = Math.max(totalW + PERSON_MARGIN * 2, totalD) / 2 + 1.5;
+    sun.shadow.camera.left = -frustum;
+    sun.shadow.camera.right = frustum;
+    sun.shadow.camera.top = frustum;
+    sun.shadow.camera.bottom = -frustum;
+    sun.shadow.camera.near = 0.5;
+    sun.shadow.camera.far = frustum * 3 + 5;
+    sun.shadow.camera.updateProjectionMatrix();
+
+    fitCamera(cols, rows);
+  }
+
+  function fitCamera(cols, rows){
+    var halfW = cols * S / 2 + Math.max(PERSON_MARGIN, DIM_OFFSET) / 2 + 0.15, halfD = rows * S / 2 + 0.15;
+    var maxH = Math.max(legTopY + FRAME_H, PERSON_H_UNITS);
+    var centerY = maxH / 2;
+    var radius = Math.sqrt(halfW * halfW + halfD * halfD + (maxH + 0.5) * (maxH + 0.5));
+    var fov = camera.fov * Math.PI / 180;
+    var dist = (radius / Math.sin(fov / 2)) * 1.25;
+    var dir = new THREE.Vector3(1, 0.65, 1.1).normalize();
+    camera.position.copy(dir.clone().multiplyScalar(dist));
+    camera.position.y += centerY;
+    controls.target.set(-PERSON_MARGIN / 4, centerY, 0);
+    controls.minDistance = dist * 0.35;
+    controls.maxDistance = dist * 2.6;
+    controls.update();
+  }
+
+  function resizeRenderer(){
+    var w = viewport.clientWidth || 1, h = viewport.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resizeRenderer();
+  if (window.ResizeObserver){
+    new ResizeObserver(resizeRenderer).observe(viewport);
+  } else {
+    window.addEventListener('resize', resizeRenderer);
+  }
+
+  renderer.domElement.addEventListener('pointerdown', function(){
+    if (controls.autoRotate){
+      controls.autoRotate = false;
+      updateSpinLabel();
+    }
+  });
+
+  function animate(){
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  var toggleSpinBtn = document.getElementById('toggleSpin');
+  function updateSpinLabel(){
+    toggleSpinBtn.textContent = controls.autoRotate ? 'หยุดหมุนอัตโนมัติ' : 'เริ่มหมุนอัตโนมัติ';
+  }
+  toggleSpinBtn.addEventListener('click', function(){
+    controls.autoRotate = !controls.autoRotate;
+    updateSpinLabel();
+  });
+  document.getElementById('resetView').addEventListener('click', function(){
+    fitCamera(lastCols, lastRows);
+  });
+
+  // ---------- Icon snapshots ----------
+  function renderIconDataURL(group, size){
+    var iconScene = new THREE.Scene();
+    var iconCam = new THREE.PerspectiveCamera(32, 1, 0.05, 20);
+    var iconRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    iconRenderer.setSize(size, size);
+    iconRenderer.outputEncoding = THREE.sRGBEncoding;
+    iconScene.add(new THREE.HemisphereLight(0xffffff, 0xbfc6d4, 0.95));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.85);
+    dl.position.set(3, 5, 4);
+    iconScene.add(dl);
+    iconScene.add(group);
+
+    var box = new THREE.Box3().setFromObject(group);
+    var sizeVec = box.getSize(new THREE.Vector3());
+    var center = box.getCenter(new THREE.Vector3());
+    var maxDim = Math.max(sizeVec.x, sizeVec.y, sizeVec.z, 0.2);
+    var dist = maxDim * 2.0;
+    iconCam.position.set(center.x + dist * 0.75, center.y + dist * 0.65, center.z + dist * 0.85);
+    iconCam.lookAt(center);
+
+    iconRenderer.render(iconScene, iconCam);
+    var url = iconRenderer.domElement.toDataURL('image/png');
+    iconRenderer.dispose();
+    return url;
+  }
+
+  var floorIconEl = document.getElementById('floorIcon');
+  var legIconEl = document.getElementById('legIcon');
+  function refreshIcons(){
+    floorIconEl.src = renderIconDataURL(buildFloorTileGroup(), 160);
+    legIconEl.src = renderIconDataURL(buildLegPanelGroup(), 160);
+  }
+  refreshIcons();
+
+  // ---------- Export image (PNG / JPG) with dimensions ----------
+  var saveImageBtn = document.getElementById('saveImageBtn');
+  var exportFormat = document.getElementById('exportFormat');
+  async function deliverFile(blob, filename){
+    try {
+      if (window.claude && typeof window.claude.use === 'function'){
+        var downloads = await window.claude.use('downloads');
+        if (downloads && typeof downloads.save === 'function'){
+          await downloads.save({ filename: filename, data: blob });
+          return true;
+        }
+      }
+    } catch (e) {}
+    // fallback for contexts without the downloads capability (e.g. local preview)
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (e2) {}
+    return false;
+  }
+  saveImageBtn.addEventListener('click', function(){
+    var fmt = exportFormat.value === 'jpg' ? 'jpg' : 'png';
+    var wasAutoRotate = controls.autoRotate;
+    renderer.render(scene, camera);
+
+    var srcCanvas = renderer.domElement;
+    var padding = 18;
+    var textH = 118;
+    var out = document.createElement('canvas');
+    out.width = srcCanvas.width;
+    out.height = srcCanvas.height + textH * (window.devicePixelRatio || 1);
+    var dpr = window.devicePixelRatio || 1;
+    var ctx = out.getContext('2d');
+
+    ctx.fillStyle = '#eef2f8';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(srcCanvas, 0, 0);
+
+    var textTop = srcCanvas.height;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, textTop, out.width, textH * dpr);
+    ctx.strokeStyle = 'rgba(15,23,42,0.08)';
+    ctx.lineWidth = 1 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(0, textTop);
+    ctx.lineTo(out.width, textTop);
+    ctx.stroke();
+
+    var sizeText = document.getElementById('resSize').textContent + ' ม.';
+    var areaText = document.getElementById('resArea').textContent + ' ตร.ม.';
+    var floorText = document.getElementById('resFloor').textContent + ' ชิ้น';
+    var legText = document.getElementById('resLeg').textContent + ' ชิ้น';
+    var heightText = document.getElementById('resHeight').textContent + ' ซม.';
+
+    var pad = padding * dpr;
+    ctx.fillStyle = '#1a2233';
+    ctx.textBaseline = 'top';
+    ctx.font = (600) + ' ' + (20 * dpr) + 'px Prompt, sans-serif';
+    ctx.fillText('ขนาดเวที ' + sizeText + '   •   ความสูง ' + heightText, pad, textTop + 16 * dpr);
+
+    ctx.font = (500) + ' ' + (16 * dpr) + 'px Prompt, sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('จำนวนพื้น ' + floorText + '     จำนวนขา ' + legText + '     พื้นที่รวม ' + areaText, pad, textTop + 52 * dpr);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = (400) + ' ' + (13 * dpr) + 'px Prompt, sans-serif';
+    ctx.fillText('โปรแกรมคำนวณจัดเวทีอลูมิเนียม • ภาพประมาณการ ไม่ใช่แบบก่อสร้างจริง', pad, textTop + 82 * dpr);
+
+    var mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+    var cols = parseInt(inputCols.value, 10) || lastCols;
+    var rows = parseInt(inputRows.value, 10) || lastRows;
+    var filename = 'เวทีอลูมิเนียม-' + cols + 'x' + rows + '.' + (fmt === 'jpg' ? 'jpg' : 'png');
+
+    function onBlob(blob){
+      if (!blob){
+        if (wasAutoRotate) controls.autoRotate = true;
+        return;
+      }
+      deliverFile(blob, filename).then(function(){
+        if (wasAutoRotate) controls.autoRotate = true;
+      });
+    }
+    if (fmt === 'jpg') out.toBlob(onBlob, mime, 0.92);
+    else out.toBlob(onBlob, mime);
+  });
+
+  // ---------- Share link ----------
+  var shareLinkBtn = document.getElementById('shareLinkBtn');
+  var shareStatus = document.getElementById('shareStatus');
+  shareLinkBtn.addEventListener('click', async function(){
+    var url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      shareStatus.textContent = 'คัดลอกลิงก์แล้ว (ต้องเปิดการแชร์จากปุ่ม Share ของหน้านี้ก่อน ผู้อื่นถึงจะเปิดได้)';
+    } catch (e) {
+      shareStatus.textContent = 'คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกจากแถบที่อยู่เบราว์เซอร์แทน';
+    }
+    clearTimeout(shareStatus._t);
+    shareStatus._t = setTimeout(function(){ shareStatus.textContent = ''; }, 6000);
+  });
+
+  // ---------- A4 goods-prep document ----------
+  var printDocBtn = document.getElementById('printDocBtn');
+  var printDocStatus = document.getElementById('printDocStatus');
+  var jobNameEl = document.getElementById('jobName');
+  var jobLocationEl = document.getElementById('jobLocation');
+  var jobNotesEl = document.getElementById('jobNotes');
+
+  function wrapText(ctx, text, maxWidth, maxLines){
+    var words = String(text).split(/\s+/);
+    var lines = [];
+    var line = '';
+    for (var i = 0; i < words.length; i++){
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = words[i];
+        if (lines.length >= maxLines) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    return lines;
+  }
+
+  async function buildA4Canvas(){
+    if (document.fonts && document.fonts.ready){ try { await document.fonts.ready; } catch (e) {} }
+    var W = 1240, H = 1754;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'top';
+
+    var margin = 64, y = margin;
+    ctx.fillStyle = '#1a2233';
+    ctx.font = '700 36px Prompt, sans-serif';
+    ctx.fillText('ใบเตรียมสินค้า - เวทีอลูมิเนียม', margin, y);
+    y += 50;
+    ctx.strokeStyle = '#d7dce3'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(margin, y); ctx.lineTo(W - margin, y); ctx.stroke();
+    y += 30;
+
+    var jobName = (jobNameEl.value || '').trim() || '-';
+    var jobLocation = (jobLocationEl.value || '').trim() || '-';
+    var jobNotes = (jobNotesEl.value || '').trim() || '-';
+    var today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    ctx.font = '500 23px Prompt, sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.fillText('ชื่องาน: ' + jobName, margin, y); y += 34;
+    ctx.fillText('สถานที่: ' + jobLocation, margin, y); y += 34;
+    ctx.fillText('วันที่พิมพ์: ' + today, margin, y); y += 36;
+
+    renderer.render(scene, camera);
+    var shot = renderer.domElement;
+    var imgW = W - margin * 2;
+    var imgH = imgW * (shot.height / shot.width);
+    var maxImgH = 620;
+    if (imgH > maxImgH){ imgH = maxImgH; imgW = imgH * (shot.width / shot.height); }
+    var imgX = margin + (W - margin * 2 - imgW) / 2;
+    ctx.fillStyle = '#eef2f8';
+    ctx.fillRect(margin, y, W - margin * 2, maxImgH);
+    ctx.drawImage(shot, imgX, y + (maxImgH - imgH) / 2, imgW, imgH);
+    y += maxImgH + 34;
+
+    var cols = parseInt(inputCols.value, 10) || lastCols;
+    var rows = parseInt(inputRows.value, 10) || lastRows;
+    var legCmNow = parseInt(legHeightCm.value, 10) || 67;
+    var widthM = (cols * MODULE_M).toFixed(2);
+    var lengthM = (rows * MODULE_M).toFixed(2);
+    var floorCount = cols * rows;
+    var legCount = 2 * cols * rows + cols + rows;
+    var area = (cols * MODULE_M * rows * MODULE_M).toFixed(2);
+
+    ctx.font = '700 25px Prompt, sans-serif';
+    ctx.fillStyle = '#1a2233';
+    ctx.fillText('ขนาดเวที ' + widthM + ' x ' + lengthM + ' ม.   ความสูง ' + legCmNow + ' ซม. (' + (legCmNow / 100).toFixed(2) + ' ม.)   พื้นที่รวม ' + area + ' ตร.ม.', margin, y);
+    y += 50;
+
+    ctx.font = '700 25px Prompt, sans-serif';
+    ctx.fillText('รายการที่ต้องเตรียม', margin, y);
+    y += 44;
+
+    function drawRow(label, qty){
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.strokeRect(margin, y, 28, 28);
+      ctx.font = '500 23px Prompt, sans-serif';
+      ctx.fillStyle = '#1a2233';
+      ctx.fillText(label, margin + 42, y + 2);
+      ctx.textAlign = 'right';
+      ctx.fillText(qty + ' ชิ้น', W - margin, y + 2);
+      ctx.textAlign = 'left';
+      y += 46;
+    }
+    drawRow('พื้นเวที', floorCount);
+    drawRow('ขาเวที (ปรับระดับได้ 20-120 ซม.)', legCount);
+    y += 18;
+
+    ctx.font = '700 25px Prompt, sans-serif';
+    ctx.fillText('อื่นๆ / หมายเหตุ', margin, y); y += 38;
+    ctx.font = '500 21px Prompt, sans-serif';
+    ctx.fillStyle = '#334155';
+    wrapText(ctx, jobNotes, W - margin * 2, 6).forEach(function(ln){ ctx.fillText(ln, margin, y); y += 32; });
+
+    var sigY = H - 120;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(margin, sigY); ctx.lineTo(margin + 300, sigY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W - margin - 300, sigY); ctx.lineTo(W - margin, sigY); ctx.stroke();
+    ctx.font = '500 19px Prompt, sans-serif'; ctx.fillStyle = '#64748b';
+    ctx.fillText('ผู้จัดเตรียมสินค้า', margin, sigY + 12);
+    ctx.fillText('ผู้ตรวจสอบ', W - margin - 300, sigY + 12);
+
+    ctx.font = '400 16px Prompt, sans-serif'; ctx.fillStyle = '#94a3b8';
+    ctx.fillText('สร้างจากโปรแกรมคำนวณจัดเวทีอลูมิเนียม • ขนาดและจำนวนเป็นการประมาณการ', margin, H - 56);
+
+    return cv;
+  }
+
+  printDocBtn.addEventListener('click', async function(){
+    printDocStatus.textContent = 'กำลังสร้างเอกสาร...';
+    try {
+      var cv = await buildA4Canvas();
+      var cols = parseInt(inputCols.value, 10) || lastCols;
+      var rows = parseInt(inputRows.value, 10) || lastRows;
+      var baseName = 'ใบเตรียมสินค้า-' + cols + 'x' + rows;
+      var jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+      if (jsPDFCtor){
+        var imgData = cv.toDataURL('image/jpeg', 0.92);
+        var doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        var blob = doc.output('blob');
+        await deliverFile(blob, baseName + '.pdf');
+      } else {
+        await new Promise(function(resolve){
+          cv.toBlob(function(blob){
+            deliverFile(blob, baseName + '.png').then(resolve);
+          }, 'image/png');
+        });
+      }
+      printDocStatus.textContent = 'สร้างเอกสารแล้ว';
+    } catch (e) {
+      printDocStatus.textContent = 'สร้างเอกสารไม่สำเร็จ ลองใหม่อีกครั้ง';
+    }
+    clearTimeout(printDocStatus._t);
+    printDocStatus._t = setTimeout(function(){ printDocStatus.textContent = ''; }, 5000);
+  });
+
+  // ---------- Calculation ----------
+  function calculate(){
+    var cols = clampInt(parseFloat(inputCols.value) || 1, 1, 20);
+    var rows = clampInt(parseFloat(inputRows.value) || 1, 1, 20);
+    inputCols.value = cols;
+    inputRows.value = rows;
+
+    var legCm = clampInt(parseFloat(legHeightCm.value) || 67, 20, 120);
+    legHeightCm.value = legCm;
+    var legHeightChanged = Math.abs((legCm / 100) - (LEG_H * MODULE_M)) > 0.0001;
+    if (legHeightChanged){
+      applyLegHeight(legCm);
+    }
+
+    var widthM = +(cols * MODULE_M).toFixed(2);
+    var lengthM = +(rows * MODULE_M).toFixed(2);
+    var floorCount = cols * rows;
+    var legCount = 2 * cols * rows + cols + rows;
+    var area = +(widthM * lengthM).toFixed(2);
+
+    document.getElementById('resFloor').textContent = floorCount;
+    document.getElementById('resLeg').textContent = legCount;
+    document.getElementById('resSize').textContent = widthM.toFixed(2) + ' x ' + lengthM.toFixed(2);
+    document.getElementById('resHeight').textContent = legCm;
+    document.getElementById('resArea').textContent = area.toFixed(2);
+
+    var limitCols = parseInt(maxCols.value, 10);
+    var limitRows = parseInt(maxRows.value, 10);
+    var overCols = !isNaN(limitCols) && limitCols > 0 && cols > limitCols;
+    var overRows = !isNaN(limitRows) && limitRows > 0 && rows > limitRows;
+    if (overCols || overRows){
+      var parts = [];
+      if (overCols) parts.push('กว้างต้องการ ' + cols + ' ชุด มีของ ' + limitCols + ' ชุด');
+      if (overRows) parts.push('ยาวต้องการ ' + rows + ' ชุด มีของ ' + limitRows + ' ชุด');
+      stockWarning.textContent = 'ขนาดที่ต้องการเกินกว่าของที่มีในสต็อก: ' + parts.join(' • ');
+      stockWarning.style.display = 'block';
+    } else {
+      stockWarning.style.display = 'none';
+    }
+
+    buildStage(cols, rows, legCm);
+    if (legHeightChanged) refreshIcons();
+  }
+
+  calculate();
+})();
+</script>
+</body>
+</html>
