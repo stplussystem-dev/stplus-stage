@@ -75,6 +75,11 @@
   .disclaimer{margin-top:10px;font-size:11px;color:var(--muted);text-align:center;}
   .divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
   .sub-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px;}
+  .view-badge{display:inline-block;background:rgba(37,99,235,0.12);color:var(--accent-strong);font-size:12px;font-weight:600;border-radius:999px;padding:4px 12px;margin-top:6px;}
+  body.view-mode .layout{display:block;}
+  body.view-mode .panel:not(.preview-panel){display:none;}
+  body.view-mode #shareLinkBtn{display:none;}
+  body.view-mode .top-warning{display:none;}
 </style>
 </head>
 <body>
@@ -84,10 +89,12 @@
       <img class="logo" src="logo.png" alt="โลโก้">
       <h1>โปรแกรมคำนวณจัดเวทีอลูมิเนียม</h1>
     </div>
-    <p>กรอกจำนวนชุดเพื่อคำนวณขนาดเวทีและจำนวนพื้น/ขาที่ต้องใช้</p>
+    <p id="editModeNote">กรอกจำนวนชุดเพื่อคำนวณขนาดเวทีและจำนวนพื้น/ขาที่ต้องใช้</p>
+    <p id="viewModeNote" style="display:none;"><span class="view-badge">มุมมองดูอย่างเดียว</span></p>
   </header>
 
   <div class="top-warning" id="stockWarning"></div>
+  <div class="hint-row" id="viewLoadStatus" style="display:none;text-align:center;margin-bottom:14px;"></div>
 
   <div class="layout">
     <div class="panel">
@@ -185,6 +192,46 @@
   var viewport = document.getElementById('viewport');
 
   function clampInt(v, lo, hi){ v = Math.round(v); return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------- Share / view-only mode (backed by the db capability) ----------
+  var isViewMode = (location.hash === '#view');
+  var viewLoadStatus = document.getElementById('viewLoadStatus');
+  var dbPromise = (window.claude && window.claude.use) ? window.claude.use('db').catch(function(){ return null; }) : Promise.resolve(null);
+
+  function applySharedSnapshot(data){
+    if (!data) return;
+    if (typeof data.cols === 'number') inputCols.value = data.cols;
+    if (typeof data.rows === 'number') inputRows.value = data.rows;
+    if (typeof data.legCm === 'number') legHeightCm.value = data.legCm;
+    calculate();
+  }
+
+  if (isViewMode){
+    document.body.classList.add('view-mode');
+    document.getElementById('editModeNote').style.display = 'none';
+    document.getElementById('viewModeNote').style.display = '';
+    viewLoadStatus.style.display = '';
+    viewLoadStatus.textContent = 'กำลังโหลดข้อมูลที่แชร์ไว้...';
+    var loadTimer = setTimeout(function(){
+      viewLoadStatus.textContent = 'โหลดข้อมูลที่แชร์ไว้ไม่สำเร็จ กำลังแสดงขนาดตัวอย่าง';
+    }, 10000);
+    dbPromise.then(function(db){
+      if (!db){
+        clearTimeout(loadTimer);
+        viewLoadStatus.textContent = 'ไม่สามารถโหลดข้อมูลที่แชร์ไว้ได้ (ต้องลงชื่อเข้าใช้ Claude) กำลังแสดงขนาดตัวอย่าง';
+        return;
+      }
+      db.doc('shared/current').onSnapshot(function(snap){
+        clearTimeout(loadTimer);
+        if (snap && snap.exists){
+          viewLoadStatus.style.display = 'none';
+          applySharedSnapshot(snap.data());
+        } else {
+          viewLoadStatus.textContent = 'ยังไม่มีการแชร์ขนาดเวที กำลังแสดงขนาดตัวอย่าง';
+        }
+      });
+    });
+  }
 
   // ---------- Stock save / edit lock ----------
   var stockLocked = false;
@@ -853,15 +900,25 @@
   var shareLinkBtn = document.getElementById('shareLinkBtn');
   var shareStatus = document.getElementById('shareStatus');
   shareLinkBtn.addEventListener('click', async function(){
-    var url = window.location.href;
+    var shareUrl = location.origin + location.pathname + '#view';
+    shareStatus.textContent = 'กำลังเตรียมลิงก์...';
     try {
-      await navigator.clipboard.writeText(url);
-      shareStatus.textContent = 'คัดลอกลิงก์แล้ว (ต้องเปิดการแชร์จากปุ่ม Share ของหน้านี้ก่อน ผู้อื่นถึงจะเปิดได้)';
+      var db = await dbPromise;
+      if (db){
+        var cols = parseInt(inputCols.value, 10) || lastCols;
+        var rows = parseInt(inputRows.value, 10) || lastRows;
+        var legCm = parseInt(legHeightCm.value, 10) || 67;
+        await db.doc('shared/current').set({ cols: cols, rows: rows, legCm: legCm, savedAt: Date.now() });
+      }
+    } catch (e) {}
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      shareStatus.textContent = 'คัดลอกลิงก์มุมมอง 3D แล้ว (ไม่มีช่องแก้ไข) ต้องเปิดการแชร์จากปุ่ม Share ของหน้านี้ก่อน ผู้อื่นถึงจะเปิดได้';
     } catch (e) {
-      shareStatus.textContent = 'คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกจากแถบที่อยู่เบราว์เซอร์แทน';
+      shareStatus.textContent = 'คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกจากแถบที่อยู่เบราว์เซอร์แทนแล้วเติม #view ต่อท้าย';
     }
     clearTimeout(shareStatus._t);
-    shareStatus._t = setTimeout(function(){ shareStatus.textContent = ''; }, 6000);
+    shareStatus._t = setTimeout(function(){ shareStatus.textContent = ''; }, 9000);
   });
 
   // ---------- A4 goods-prep document ----------
