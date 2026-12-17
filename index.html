@@ -193,8 +193,17 @@
 
   function clampInt(v, lo, hi){ v = Math.round(v); return Math.max(lo, Math.min(hi, v)); }
 
-  // ---------- Share / view-only mode (backed by the db capability) ----------
-  var isViewMode = (location.hash === '#view');
+  // ---------- Share / view-only mode (query string, or the db capability on claude.ai) ----------
+  var queryParams = new URLSearchParams(location.search);
+  var qCols = parseInt(queryParams.get('cols'), 10);
+  var qRows = parseInt(queryParams.get('rows'), 10);
+  var qH = parseInt(queryParams.get('h'), 10);
+  var hasQueryConfig = !isNaN(qCols) || !isNaN(qRows) || !isNaN(qH);
+  if (!isNaN(qCols)) inputCols.value = qCols;
+  if (!isNaN(qRows)) inputRows.value = qRows;
+  if (!isNaN(qH)) legHeightCm.value = qH;
+
+  var isViewMode = (location.hash === '#view') || queryParams.has('view');
   var viewLoadStatus = document.getElementById('viewLoadStatus');
   var dbPromise = (window.claude && window.claude.use) ? window.claude.use('db').catch(function(){ return null; }) : Promise.resolve(null);
 
@@ -210,27 +219,32 @@
     document.body.classList.add('view-mode');
     document.getElementById('editModeNote').style.display = 'none';
     document.getElementById('viewModeNote').style.display = '';
-    viewLoadStatus.style.display = '';
-    viewLoadStatus.textContent = 'กำลังโหลดข้อมูลที่แชร์ไว้...';
-    var loadTimer = setTimeout(function(){
-      viewLoadStatus.textContent = 'โหลดข้อมูลที่แชร์ไว้ไม่สำเร็จ กำลังแสดงขนาดตัวอย่าง';
-    }, 10000);
-    dbPromise.then(function(db){
-      if (!db){
-        clearTimeout(loadTimer);
-        viewLoadStatus.textContent = 'ไม่สามารถโหลดข้อมูลที่แชร์ไว้ได้ (ต้องลงชื่อเข้าใช้ Claude) กำลังแสดงขนาดตัวอย่าง';
-        return;
-      }
-      db.doc('shared/current').onSnapshot(function(snap){
-        clearTimeout(loadTimer);
-        if (snap && snap.exists){
-          viewLoadStatus.style.display = 'none';
-          applySharedSnapshot(snap.data());
-        } else {
-          viewLoadStatus.textContent = 'ยังไม่มีการแชร์ขนาดเวที กำลังแสดงขนาดตัวอย่าง';
+    if (hasQueryConfig){
+      // values already came from the URL itself (works on any host, including a plain Vercel deploy)
+      viewLoadStatus.style.display = 'none';
+    } else {
+      viewLoadStatus.style.display = '';
+      viewLoadStatus.textContent = 'กำลังโหลดข้อมูลที่แชร์ไว้...';
+      var loadTimer = setTimeout(function(){
+        viewLoadStatus.textContent = 'โหลดข้อมูลที่แชร์ไว้ไม่สำเร็จ กำลังแสดงขนาดตัวอย่าง';
+      }, 10000);
+      dbPromise.then(function(db){
+        if (!db){
+          clearTimeout(loadTimer);
+          viewLoadStatus.textContent = 'ไม่สามารถโหลดข้อมูลที่แชร์ไว้ได้ (ต้องลงชื่อเข้าใช้ Claude) กำลังแสดงขนาดตัวอย่าง';
+          return;
         }
+        db.doc('shared/current').onSnapshot(function(snap){
+          clearTimeout(loadTimer);
+          if (snap && snap.exists){
+            viewLoadStatus.style.display = 'none';
+            applySharedSnapshot(snap.data());
+          } else {
+            viewLoadStatus.textContent = 'ยังไม่มีการแชร์ขนาดเวที กำลังแสดงขนาดตัวอย่าง';
+          }
+        });
       });
-    });
+    }
   }
 
   // ---------- Stock save / edit lock ----------
@@ -900,14 +914,14 @@
   var shareLinkBtn = document.getElementById('shareLinkBtn');
   var shareStatus = document.getElementById('shareStatus');
   shareLinkBtn.addEventListener('click', async function(){
-    var shareUrl = location.origin + location.pathname + '#view';
+    var cols = parseInt(inputCols.value, 10) || lastCols;
+    var rows = parseInt(inputRows.value, 10) || lastRows;
+    var legCm = parseInt(legHeightCm.value, 10) || 67;
+    var shareUrl = location.origin + location.pathname + '?cols=' + cols + '&rows=' + rows + '&h=' + legCm + '#view';
     shareStatus.textContent = 'กำลังเตรียมลิงก์...';
     try {
       var db = await dbPromise;
       if (db){
-        var cols = parseInt(inputCols.value, 10) || lastCols;
-        var rows = parseInt(inputRows.value, 10) || lastRows;
-        var legCm = parseInt(legHeightCm.value, 10) || 67;
         await db.doc('shared/current').set({ cols: cols, rows: rows, legCm: legCm, savedAt: Date.now() });
       }
     } catch (e) {}
