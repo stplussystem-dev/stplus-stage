@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>โปรแกรมคำนวณจัดเวทีอลูมิเนียม</title>
-<meta name="claude:search" content="เครื่องคำนวณจำนวนชิ้นส่วนเวทีอลูมิเนียมสำหรับเช่า กรอกจำนวนชุดด้านกว้างและด้านยาวเป็นตัวเลข ระบบคำนวณขนาดเวทีเป็นเมตร จำนวนพื้นและจำนวนขาโครงค้ำยันแบบทรัสที่ต้องใช้ ปรับความสูงขาเวทีได้ 20-120 ซม. พร้อมหุ่นจำลองคนสูง 170 ซม. เทียบสัดส่วน ภาพจำลองเวที 3 มิติสมจริงหมุนได้ 360 องศา ธีมสีขาว ฟอนต์ Prompt มีไอคอนรูปชิ้นส่วนพื้นและขาประกอบผลลัพธ์ ช่องบันทึกจำนวนสต็อกสูงสุดที่มีพร้อมปุ่มบันทึก/แก้ไข และปุ่มดาวน์โหลดภาพ PNG หรือ JPG พร้อมขนาด">
+<meta name="claude:search" content="เครื่องคำนวณจำนวนชิ้นส่วนเวทีอลูมิเนียมสำหรับเช่า กรอกจำนวนชุดด้านกว้างและด้านยาวเป็นตัวเลข ระบบคำนวณขนาดเวทีเป็นเมตร จำนวนพื้นและจำนวนขาโครงค้ำยันแบบทรัสที่ต้องใช้ ปรับความสูงขาเวทีได้ 61-120 ซม. พร้อมหุ่นจำลองคนสูง 175.9 ซม. เทียบสัดส่วน ภาพจำลองเวที 3 มิติสมจริงหมุนได้ 360 องศา ธีมสีขาว ฟอนต์ Prompt มีไอคอนรูปชิ้นส่วนพื้นและขาประกอบผลลัพธ์ ช่องบันทึกจำนวนสต็อกสูงสุดที่มีพร้อมปุ่มบันทึก/แก้ไข และปุ่มดาวน์โหลดภาพ PNG หรือ JPG พร้อมขนาด">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -107,10 +107,10 @@
         <div class="input-row"><input type="number" id="inputRows" min="1" max="20" step="1" value="3"><span class="unit-suffix">ม.</span></div>
       </div>
       <div class="field">
-        <label for="legHeightCm">ความสูงเวที (ขา)</label>
-        <div class="input-row"><input type="number" id="legHeightCm" min="20" max="120" step="1" value="67"><span class="unit-suffix">ซม.</span></div>
+        <label for="legHeightCm">ความสูงถึงผิวพื้นเวที</label>
+        <div class="input-row"><input type="number" id="legHeightCm" min="61" max="120" step="1" value="67"><span class="unit-suffix">ซม.</span></div>
       </div>
-      <div class="hint">แต่ละชุดมีขนาด 1.22 x 1.22 เมตร เช่น กรอก 3 x 4 จะได้เวทีขนาด 3.66 x 4.88 เมตร ใช้พื้น 12 ชิ้น ขา 31 ชิ้น • ปรับความสูงขาเวทีได้ 20-120 ซม. ภาพตัวอย่างจะเทียบสัดส่วนกับหุ่นจำลองคนสูง 170 ซม. ที่ยืนข้างเวที</div>
+      <div class="hint">แต่ละชุดมีขนาด 1.20 x 1.20 เมตร เช่น กรอก 3 x 4 จะได้เวทีขนาด 3.60 x 4.80 เมตร ใช้พื้น 12 ชิ้น ขา 31 ชิ้น • ปรับความสูงเวทีได้ 61-120 ซม. ยืดเฉพาะขาส่วนล่าง โดยโครงค้ำยันคงรูปเดิม • เปรียบเทียบกับคน 3D สูง 175.9 ซม. ที่ยืนข้างเวที</div>
 
       <hr class="divider">
       <div class="sub-label">บันทึกจำนวนที่มีในสต็อก</div>
@@ -169,7 +169,7 @@
     <div class="card card-floor"><img class="card-icon" id="floorIcon" alt="พื้นเวที"><div class="card-text"><div class="label">จำนวนพื้น</div><div class="value" id="resFloor">-</div><div class="unit">ชิ้น</div></div></div>
     <div class="card card-leg"><img class="card-icon" id="legIcon" alt="ขาเวที"><div class="card-text"><div class="label">จำนวนขา</div><div class="value" id="resLeg">-</div><div class="unit">ชิ้น</div></div></div>
     <div class="card"><div class="card-text"><div class="label">ขนาดเวทีจริง</div><div class="value" id="resSize">-</div><div class="unit">เมตร (ก x ย)</div></div></div>
-    <div class="card"><div class="card-text"><div class="label">ความสูงเวที</div><div class="value" id="resHeight">-</div><div class="unit">ซม. (เทียบคนสูง 170 ซม.)</div></div></div>
+    <div class="card"><div class="card-text"><div class="label">ความสูงเวที</div><div class="value" id="resHeight">-</div><div class="unit">ซม. (เทียบคนสูง 175.9 ซม.)</div></div></div>
     <div class="card"><div class="card-text"><div class="label">พื้นที่รวม</div><div class="value" id="resArea">-</div><div class="unit">ตร.ม.</div></div></div>
   </div>
   <div class="disclaimer">ภาพจำลอง 3 มิติใช้ประกอบการพิจารณาขนาดและจำนวนชิ้นส่วนโดยประมาณ อาจคลาดเคลื่อนจากหน้างานจริงเล็กน้อย</div>
@@ -178,10 +178,13 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="assets/models.js"></script>
+<script src="assets/model-viewer.js"></script>
+<script src="assets/person.js"></script>
 <script>
 (function(){
-  var MODULE_M = 1.22;
-  var PERSON_H_M = 1.7;
+  var MODULE_M = 1.2;
+  var PERSON_H_M = STAGE_MODELS.Sang.size[1];
   var inputCols = document.getElementById('inputCols');
   var inputRows = document.getElementById('inputRows');
   var legHeightCm = document.getElementById('legHeightCm');
@@ -283,151 +286,31 @@
     calculate();
   });
 
-  [inputCols, inputRows, legHeightCm].forEach(function(el){ el.addEventListener('input', calculate); });
+  [inputCols, inputRows].forEach(function(el){ el.addEventListener('input', calculate); });
+  legHeightCm.addEventListener('input', function(){
+    var height = Number(legHeightCm.value);
+    if(height >= 61 && height <= 120) calculate();
+  });
+  legHeightCm.addEventListener('change', calculate);
   [maxCols, maxRows].forEach(function(el){ el.addEventListener('input', calculate); });
 
-  // ---------- Shared geometry / material constants ----------
+  // Source geometry and source dimensions; no whole-frame scaling.
   var S = 1;
-  var GAP = 0.006;
-  var PANEL_SIZE = S - GAP;
-  var FRAME_H = 0.08, TOP_H = FRAME_H * 0.55;
-  var LEG_H = 0.55;
+  var FRAME_H = STAGE_MODELS.floor.size[1] / MODULE_M;
+  var LEG_H, floorY, legTopY;
   var PERSON_H_UNITS = PERSON_H_M / MODULE_M;
-
-  // Truss-leg proportions matching the reference aluminum leg frame: a closed square-tube
-  // frame (2 posts + bottom rail + Z-shaped bracing) capped by a flat top plate that the
-  // floor deck rests on, standing on a round screw-jack levelling foot with a base plate.
-  var POST_W = 0.052;
-  var RAIL_T = 0.044;
-  var PLATE_T = 0.045;
-  var PLATE_OVERHANG = 0.035;
-  var JACK_FRACTION = 0.18;
-  var JACK_R = 0.026;
-  var REDUCER_R = 0.034;
-  var BASE_PLATE_W = 0.16, BASE_PLATE_T = 0.016;
-  var HANDLE_R = 0.009, HANDLE_LEN = 0.11;
-
-  var alumMat = new THREE.MeshStandardMaterial({ color: 0xcfd4da, roughness: 0.32, metalness: 0.78 });
-  var footMat = new THREE.MeshStandardMaterial({ color: 0xa9afb8, roughness: 0.4, metalness: 0.7 });
-  var topMat = new THREE.MeshStandardMaterial({ color: 0x15191f, roughness: 0.88, metalness: 0.04 });
-
-  var panelGeo = new THREE.BoxGeometry(PANEL_SIZE, FRAME_H, PANEL_SIZE);
-  var topGeo = new THREE.BoxGeometry(PANEL_SIZE - 0.07, TOP_H, PANEL_SIZE - 0.07);
-  var floorFullGeo = new THREE.BoxGeometry(S, FRAME_H, S);
-
-  var jackH, frameH, braceLen, braceAngle, floorY, legTopY;
-  var postGeo, bottomRailGeo, topPlateGeo, braceGeo, jackGeo;
-  var reducerGeo = new THREE.SphereGeometry(REDUCER_R, 12, 10);
-  var basePlateGeo = new THREE.BoxGeometry(BASE_PLATE_W, BASE_PLATE_T, BASE_PLATE_W);
-  var handleGeo = new THREE.CylinderGeometry(HANDLE_R, HANDLE_R, HANDLE_LEN, 8);
-
-  // local (panel-space) placements for one truss leg panel spanning local X [-S/2, S/2]
-  var LOCAL = {};
-
-  // recompute everything that depends on LEG_H (called at start-up, and when the user changes stage height)
+  ['ka', 'floor'].forEach(function(name){ StageAssets.prepare(name, MODULE_M); });
   function applyLegHeight(cm){
-    var legHm = cm / 100;
-    LEG_H = legHm / MODULE_M;
-
-    jackH = LEG_H * JACK_FRACTION;
-    frameH = LEG_H - jackH;
-
-    var halfSpan = (S - POST_W) / 2;
-    braceLen = Math.sqrt(halfSpan * halfSpan + frameH * frameH);
-    braceAngle = Math.atan2(frameH, halfSpan);
-
-    [postGeo, bottomRailGeo, topPlateGeo, braceGeo, jackGeo].forEach(function(g){ if (g) g.dispose(); });
-    postGeo = new THREE.BoxGeometry(POST_W, frameH, POST_W);
-    bottomRailGeo = new THREE.BoxGeometry(S - POST_W * 0.3, RAIL_T, RAIL_T);
-    topPlateGeo = new THREE.BoxGeometry(S + PLATE_OVERHANG, PLATE_T, POST_W + PLATE_OVERHANG);
-    braceGeo = new THREE.BoxGeometry(braceLen, RAIL_T * 0.72, RAIL_T * 0.72);
-    jackGeo = new THREE.CylinderGeometry(JACK_R, JACK_R * 1.15, jackH, 10);
-
-    var baseY = BASE_PLATE_T;
-    var jackCenterY = baseY + jackH / 2;
-    var reducerY = baseY + jackH;
-    var frameBottomY = reducerY;
-    var frameCenterY = frameBottomY + frameH / 2;
-    var frameTopY = frameBottomY + frameH;
-    var plateY = frameTopY + PLATE_T / 2;
-
-    legTopY = plateY + PLATE_T / 2;
-    floorY = legTopY + FRAME_H / 2;
-
-    LOCAL.postL = { x: -S / 2, y: frameCenterY, z: 0, rz: 0 };
-    LOCAL.postR = { x: S / 2, y: frameCenterY, z: 0, rz: 0 };
-    LOCAL.bottomRail = { x: 0, y: frameBottomY + RAIL_T / 2, z: 0, rz: 0 };
-    LOCAL.topPlate = { x: 0, y: plateY, z: 0, rz: 0 };
-    LOCAL.braceA = { x: -halfSpan / 2, y: frameCenterY, z: 0, rz: braceAngle };
-    LOCAL.braceB = { x: halfSpan / 2, y: frameCenterY, z: 0, rz: -braceAngle };
-    LOCAL.jackL = { x: -S / 2, y: jackCenterY, z: 0, rz: 0 };
-    LOCAL.jackR = { x: S / 2, y: jackCenterY, z: 0, rz: 0 };
-    LOCAL.reducerL = { x: -S / 2, y: reducerY, z: 0, rz: 0 };
-    LOCAL.reducerR = { x: S / 2, y: reducerY, z: 0, rz: 0 };
-    LOCAL.baseL = { x: -S / 2, y: baseY / 2, z: 0, rz: 0 };
-    LOCAL.baseR = { x: S / 2, y: baseY / 2, z: 0, rz: 0 };
-    LOCAL.handleL = { x: -S / 2 + HANDLE_LEN * 0.4, y: jackCenterY + jackH * 0.2, z: 0, rz: Math.PI / 2 };
-    LOCAL.handleR = { x: S / 2 - HANDLE_LEN * 0.4, y: jackCenterY + jackH * 0.2, z: 0, rz: Math.PI / 2 };
+    LEG_H = cm / 100 / MODULE_M;
+    legTopY = LEG_H - FRAME_H;
+    floorY = legTopY;
+    StageAssets.setHeight(cm, MODULE_M);
   }
   applyLegHeight(67);
+  function buildLegPanelGroup(){ return StageAssets.group('ka'); }
+  function buildFloorTileGroup(){ return StageAssets.group('floor'); }
 
-  var dummyLocal = new THREE.Object3D();
-  var dummyPanel = new THREE.Object3D();
-  function localMatrix(def){
-    dummyLocal.position.set(def.x, def.y, def.z);
-    dummyLocal.rotation.set(0, 0, def.rz);
-    dummyLocal.updateMatrix();
-    return dummyLocal.matrix;
-  }
-  function panelMatrix(x, z, rotY){
-    dummyPanel.position.set(x, 0, z);
-    dummyPanel.rotation.set(0, rotY, 0);
-    dummyPanel.updateMatrix();
-    return dummyPanel.matrix;
-  }
-  function combined(x, z, rotY, def){
-    var m = new THREE.Matrix4();
-    m.multiplyMatrices(panelMatrix(x, z, rotY), localMatrix(def));
-    return m;
-  }
-
-  function buildLegPanelGroup(){
-    var g = new THREE.Group();
-    function add(geo, mat, def){
-      var mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(def.x, def.y, def.z);
-      mesh.rotation.set(0, 0, def.rz);
-      mesh.castShadow = true;
-      g.add(mesh);
-    }
-    add(postGeo, alumMat, LOCAL.postL);
-    add(postGeo, alumMat, LOCAL.postR);
-    add(bottomRailGeo, alumMat, LOCAL.bottomRail);
-    add(topPlateGeo, alumMat, LOCAL.topPlate);
-    add(braceGeo, alumMat, LOCAL.braceA);
-    add(braceGeo, alumMat, LOCAL.braceB);
-    add(jackGeo, alumMat, LOCAL.jackL);
-    add(jackGeo, alumMat, LOCAL.jackR);
-    add(reducerGeo, alumMat, LOCAL.reducerL);
-    add(reducerGeo, alumMat, LOCAL.reducerR);
-    add(handleGeo, footMat, LOCAL.handleL);
-    add(handleGeo, footMat, LOCAL.handleR);
-    add(basePlateGeo, footMat, LOCAL.baseL);
-    add(basePlateGeo, footMat, LOCAL.baseR);
-    return g;
-  }
-
-  function buildFloorTileGroup(){
-    var g = new THREE.Group();
-    var frame = new THREE.Mesh(panelGeo, alumMat);
-    var top = new THREE.Mesh(topGeo, topMat);
-    top.position.set(0, FRAME_H / 2 + TOP_H / 2 - 0.01, 0);
-    frame.castShadow = true; top.castShadow = true;
-    g.add(frame, top);
-    return g;
-  }
-
-  // ---------- Reference human figure (fixed 170 cm, for scale comparison) ----------
+  // ---------- 3D reference figure, retaining Sang's original height ----------
   function makeLabelSprite(text, scaleW, scaleH, bg){
     var canvas = document.createElement('canvas');
     canvas.width = 256; canvas.height = 72;
@@ -474,81 +357,11 @@
   }
 
   function buildPersonGroup(){
-    var g = new THREE.Group();
-    var h = PERSON_H_UNITS;
-
-    var skinMat = new THREE.MeshStandardMaterial({ color: 0xdbad88, roughness: 0.55, metalness: 0.02 });
-    var hairMat = new THREE.MeshStandardMaterial({ color: 0x2e2117, roughness: 0.65, metalness: 0.02 });
-    var shirtMat = new THREE.MeshStandardMaterial({ color: 0x3457c7, roughness: 0.68, metalness: 0.03 });
-    var pantsMat = new THREE.MeshStandardMaterial({ color: 0x2b3142, roughness: 0.68, metalness: 0.03 });
-    var shoeMat = new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: 0.5, metalness: 0.1 });
-
-    var headR = h * 0.056;
-    var neckH = h * 0.024;
-    var neckR = h * 0.027;
-    var shoulderY = h - headR * 1.9 - neckH;
-    var hipY = h * 0.52;
-    var kneeY = h * 0.285;
-    var ankleY = h * 0.045;
-    var shoulderHalfW = h * 0.122;
-    var hipHalfW = h * 0.09;
-    var elbowY = shoulderY - (shoulderY - hipY) * 0.52;
-    var wristY = hipY + (shoulderY - hipY) * 0.02;
-
-    function cyl(rTop, rBot, height, segs){ return new THREE.CylinderGeometry(rTop, rBot, height, segs || 14); }
-    function addMesh(geo, mat, x, y, z){
-      var m = new THREE.Mesh(geo, mat);
-      m.position.set(x, y, z);
-      m.castShadow = true; m.receiveShadow = true;
-      g.add(m);
-      return m;
-    }
-
-    // legs: thigh + knee joint + shin, each side
-    var thighTopR = h * 0.062, thighBotR = h * 0.046;
-    var shinTopR = h * 0.042, shinBotR = h * 0.03;
-    [-1, 1].forEach(function(side){
-      var lx = side * hipHalfW * 0.68;
-      var thighH = hipY - kneeY;
-      var shinH = kneeY - ankleY;
-      addMesh(cyl(thighTopR, thighBotR, thighH), pantsMat, lx, kneeY + thighH / 2, 0);
-      addMesh(new THREE.SphereGeometry(thighBotR * 0.92, 12, 10), pantsMat, lx, kneeY, 0);
-      addMesh(cyl(shinTopR, shinBotR, shinH), pantsMat, lx, ankleY + shinH / 2, 0);
-      addMesh(new THREE.BoxGeometry(h * 0.075, ankleY * 0.95, h * 0.185), shoeMat, lx, ankleY * 0.46, h * 0.035);
-    });
-
-    // pelvis block bridging legs and torso
-    addMesh(cyl(hipHalfW * 1.05, hipHalfW * 0.95, h * 0.08, 14), pantsMat, 0, hipY + h * 0.015, 0);
-
-    // torso (tapered hips -> shoulders)
-    var torsoH = shoulderY - hipY;
-    addMesh(cyl(shoulderHalfW * 0.92, hipHalfW * 1.02, torsoH, 14), shirtMat, 0, (shoulderY + hipY) / 2, 0);
-
-    // neck + head + hair
-    addMesh(cyl(neckR, neckR * 1.1, neckH, 10), skinMat, 0, shoulderY + neckH / 2, 0);
-    var headY = shoulderY + neckH + headR;
-    addMesh(new THREE.SphereGeometry(headR, 20, 16), skinMat, 0, headY, 0);
-    addMesh(new THREE.SphereGeometry(headR * 1.05, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, 0, headY + headR * 0.02, 0);
-
-    // arms: shoulder joint + upper arm + elbow joint + forearm + hand, each side
-    var upperTopR = h * 0.04, upperBotR = h * 0.032;
-    var foreTopR = h * 0.03, foreBotR = h * 0.024;
-    [-1, 1].forEach(function(side){
-      var ax = side * (shoulderHalfW + upperTopR * 0.35);
-      var upperH = shoulderY - elbowY;
-      var foreH = elbowY - wristY;
-      addMesh(new THREE.SphereGeometry(upperTopR * 1.08, 12, 10), shirtMat, ax, shoulderY, 0);
-      addMesh(cyl(upperTopR, upperBotR, upperH, 12), shirtMat, ax, elbowY + upperH / 2, 0);
-      addMesh(new THREE.SphereGeometry(upperBotR * 0.95, 10, 8), shirtMat, ax, elbowY, 0);
-      addMesh(cyl(foreTopR, foreBotR, foreH, 12), shirtMat, ax, wristY + foreH / 2, 0);
-      addMesh(new THREE.SphereGeometry(foreBotR * 1.2, 12, 10), skinMat, ax, wristY, 0);
-    });
-
-    var label = makeLabelSprite('170 ซม.');
-    label.position.set(0, h + 0.2, 0);
-    g.add(label);
-
-    return g;
+    var group = createStagePerson(MODULE_M, PERSON_H_M);
+    var label = makeLabelSprite((PERSON_H_M * 100).toFixed(1) + ' ซม.');
+    label.position.set(0, PERSON_H_UNITS + 0.2, 0);
+    group.add(label);
+    return group;
   }
 
   // ---------- Main 3D scene ----------
@@ -559,6 +372,8 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
+  var studioEnvironment = StageAssets.studioEnvironment(renderer);
+  scene.environment = studioEnvironment.texture;
   viewport.appendChild(renderer.domElement);
 
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -593,7 +408,6 @@
   scene.add(stageGroup);
   var dimGroup = new THREE.Group();
   scene.add(dimGroup);
-  var m4 = new THREE.Matrix4();
   var lastCols = 4, lastRows = 3;
   var PERSON_MARGIN = 0.75;
   var DIM_OFFSET = 0.32;
@@ -606,6 +420,13 @@
   // width / length / height dimension lines + labels, drawn on the side opposite the
   // reference person so they never overlap it
   function buildDimensions(cols, rows, legCm){
+    dimGroup.traverse(function(object){
+      if(object.geometry) object.geometry.dispose();
+      if(object.material){
+        if(object.material.map) object.material.map.dispose();
+        object.material.dispose();
+      }
+    });
     dimGroup.clear();
     var halfW = cols * S / 2, halfD = rows * S / 2;
     var topSurfaceY = legTopY + FRAME_H;
@@ -640,25 +461,17 @@
   }
 
   function buildStage(cols, rows, legCm){
+    stageGroup.children.forEach(function(mesh){ if(mesh.dispose) mesh.dispose(); });
     stageGroup.clear();
     lastCols = cols; lastRows = rows;
-
-    var panelCount = cols * rows;
-    var floorMesh = new THREE.InstancedMesh(floorFullGeo, topMat, panelCount);
-    floorMesh.castShadow = true; floorMesh.receiveShadow = true;
-
-    var idx = 0;
+    var floorMatrices = [];
     for (var r = 0; r < rows; r++){
       for (var c = 0; c < cols; c++){
-        var x = (c - (cols - 1) / 2) * S;
-        var z = (r - (rows - 1) / 2) * S;
-        m4.makeTranslation(x, floorY, z);
-        floorMesh.setMatrixAt(idx, m4);
-        idx++;
+        floorMatrices.push(new THREE.Matrix4().makeTranslation(
+          (c - (cols - 1) / 2) * S, floorY, (r - (rows - 1) / 2) * S));
       }
     }
-    floorMesh.instanceMatrix.needsUpdate = true;
-    stageGroup.add(floorMesh);
+    StageAssets.instances('floor', floorMatrices, stageGroup);
 
     // truss leg panels: X-oriented along row-boundary lines, Z-oriented along column-boundary lines
     var panels = [];
@@ -675,42 +488,12 @@
       }
     }
 
-    var pCount = panels.length;
-    var postMesh = new THREE.InstancedMesh(postGeo, alumMat, pCount * 2);
-    var bottomRailMesh = new THREE.InstancedMesh(bottomRailGeo, alumMat, pCount);
-    var topPlateMesh = new THREE.InstancedMesh(topPlateGeo, alumMat, pCount);
-    var braceMesh = new THREE.InstancedMesh(braceGeo, alumMat, pCount * 2);
-    var jackMesh = new THREE.InstancedMesh(jackGeo, alumMat, pCount * 2);
-    var reducerMesh = new THREE.InstancedMesh(reducerGeo, alumMat, pCount * 2);
-    var handleMesh = new THREE.InstancedMesh(handleGeo, footMat, pCount * 2);
-    var baseMesh = new THREE.InstancedMesh(basePlateGeo, footMat, pCount * 2);
-    postMesh.castShadow = true; bottomRailMesh.castShadow = true; topPlateMesh.castShadow = true;
-    braceMesh.castShadow = true; jackMesh.castShadow = true; reducerMesh.castShadow = true;
-    baseMesh.castShadow = true; baseMesh.receiveShadow = true;
-
-    var li = 0;
-    for (var p = 0; p < pCount; p++){
-      var pn = panels[p];
-      postMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.postL));
-      postMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.postR));
-      bottomRailMesh.setMatrixAt(p, combined(pn.x, pn.z, pn.rotY, LOCAL.bottomRail));
-      topPlateMesh.setMatrixAt(p, combined(pn.x, pn.z, pn.rotY, LOCAL.topPlate));
-      braceMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.braceA));
-      braceMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.braceB));
-      jackMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.jackL));
-      jackMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.jackR));
-      reducerMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.reducerL));
-      reducerMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.reducerR));
-      handleMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.handleL));
-      handleMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.handleR));
-      baseMesh.setMatrixAt(li, combined(pn.x, pn.z, pn.rotY, LOCAL.baseL));
-      baseMesh.setMatrixAt(li + 1, combined(pn.x, pn.z, pn.rotY, LOCAL.baseR));
-      li += 2;
-    }
-    [postMesh, bottomRailMesh, topPlateMesh, braceMesh, jackMesh, reducerMesh, handleMesh, baseMesh].forEach(function(m){
-      m.instanceMatrix.needsUpdate = true;
+    var legMatrices = panels.map(function(panel){
+      var matrix = new THREE.Matrix4().makeRotationY(panel.rotY);
+      matrix.setPosition(panel.x, 0, panel.z);
+      return matrix;
     });
-    stageGroup.add(postMesh, bottomRailMesh, topPlateMesh, braceMesh, jackMesh, reducerMesh, handleMesh, baseMesh);
+    StageAssets.instances('ka', legMatrices, stageGroup);
 
     positionPerson(cols);
     buildDimensions(cols, rows, legCm);
@@ -725,20 +508,33 @@
     sun.shadow.camera.far = frustum * 3 + 5;
     sun.shadow.camera.updateProjectionMatrix();
 
-    fitCamera(cols, rows);
+    if (lastFitCols !== cols || lastFitRows !== rows){
+      fitCamera(cols, rows);
+      lastFitCols = cols; lastFitRows = rows;
+    }
   }
 
+  var lastFitCols, lastFitRows;
   function fitCamera(cols, rows){
     var halfW = cols * S / 2 + Math.max(PERSON_MARGIN, DIM_OFFSET) / 2 + 0.15, halfD = rows * S / 2 + 0.15;
     var maxH = Math.max(legTopY + FRAME_H, PERSON_H_UNITS);
     var centerY = maxH / 2;
-    var radius = Math.sqrt(halfW * halfW + halfD * halfD + (maxH + 0.5) * (maxH + 0.5));
-    var fov = camera.fov * Math.PI / 180;
-    var dist = (radius / Math.sin(fov / 2)) * 1.25;
     var dir = new THREE.Vector3(1, 0.65, 1.1).normalize();
-    camera.position.copy(dir.clone().multiplyScalar(dist));
-    camera.position.y += centerY;
     controls.target.set(-PERSON_MARGIN / 4, centerY, 0);
+    var right = new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).normalize();
+    var up = new THREE.Vector3().crossVectors(dir,right).normalize();
+    var tanV = Math.tan(camera.fov * Math.PI / 360), tanH = tanV * camera.aspect;
+    var dist = 0;
+    [-halfW-PERSON_MARGIN/2,halfW+DIM_OFFSET].forEach(function(x){
+      [0,maxH+0.35].forEach(function(y){
+        [-halfD,halfD+DIM_OFFSET].forEach(function(z){
+          var v = new THREE.Vector3(x,y,z).sub(controls.target);
+          dist = Math.max(dist,Math.abs(v.dot(right))/tanH+v.dot(dir),Math.abs(v.dot(up))/tanV+v.dot(dir));
+        });
+      });
+    });
+    dist *= 1.12;
+    camera.position.copy(controls.target).addScaledVector(dir,dist);
     controls.minDistance = dist * 0.35;
     controls.maxDistance = dist * 2.6;
     controls.update();
@@ -1032,7 +828,7 @@
       y += 46;
     }
     drawRow('พื้นเวที', floorCount);
-    drawRow('ขาเวที (ปรับระดับได้ 20-120 ซม.)', legCount);
+    drawRow('ขาเวที (ปรับระดับได้ 61-120 ซม.)', legCount);
     y += 18;
 
     ctx.font = '700 25px Prompt, sans-serif';
@@ -1091,7 +887,7 @@
     inputCols.value = cols;
     inputRows.value = rows;
 
-    var legCm = clampInt(parseFloat(legHeightCm.value) || 67, 20, 120);
+    var legCm = clampInt(parseFloat(legHeightCm.value) || 67, 61, 120);
     legHeightCm.value = legCm;
     var legHeightChanged = Math.abs((legCm / 100) - (LEG_H * MODULE_M)) > 0.0001;
     if (legHeightChanged){
